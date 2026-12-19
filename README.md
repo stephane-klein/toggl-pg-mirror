@@ -8,7 +8,7 @@ A self-hosted web app for personal time-tracking analytics. Toggl time-tracking 
 
 - Runtime: Node.js 24 (ESM)
 - Package manager: pnpm
-- Database: PostgreSQL 18
+- Database: PostgreSQL 19
 - PostgreSQL extensions: pg_trgm, unaccent (trigram fuzzy search, accent-insensitive)
 - SQL client: [postgres](https://github.com/porsager/postgres)
 - Migrations: [postgres-shift](https://github.com/porsager/postgres-shift)

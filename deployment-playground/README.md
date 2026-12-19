@@ -33,7 +33,7 @@ root@d2e3718b1537:/app# toggl-pg-mirror csv-import /toggl-export-data/Toggl_time
 
 ```bash
 $ mise enter-in-pg
-psql (18.4 (Debian 18.4-1.pgdg13+1))
+psql (PostgreSQL) 19.0 (Debian 19.0-2.pgdg13+1)
 Type "help" for help.
 
 postgres=# \dt memex.*

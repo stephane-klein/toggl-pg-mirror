@@ -1,3 +1,6 @@
+[settings]
+lockfile_platforms = ["linux-x64", "linux-arm64"]
+
 [env]
 _.path = './node_modules/.bin'
 _.source = [
@@ -31,7 +34,7 @@ run = "podman compose stop"
 [tools]
 node = "24.22.1"
 pnpm = "12.15.0"
-"conda:postgresql" = "18.4" # to install PostgreSQL clients: psql, pg_dump, etc
+"conda:postgresql" = "19.0" # to install PostgreSQL clients: psql, pg_dump, etc
 "aqua:gitleaks/gitleaks" = "8.30.1"
 helm = "4.2.2"
 xh = "0.26.1"
