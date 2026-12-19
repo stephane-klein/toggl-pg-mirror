@@ -94,6 +94,20 @@ $ pnpm build && node build
 $ mise teardown # stop the database and delete all data
 ```
 
+## Tests
+
+Run the unit test suite through Mise:
+
+```bash
+$ mise run test
+```
+
+To run a single test file, call the Node.js test runner directly:
+
+```bash
+$ node --test src/lib/shared/tagFilter.test.js
+```
+
 ## Authentication
 
 ### Creating a user
