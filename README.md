@@ -108,6 +108,20 @@ To run a single test file, call the Node.js test runner directly:
 $ node --test src/lib/shared/tagFilter.test.js
 ```
 
+## Database access
+
+Mise installs the PostgreSQL client tools (`psql`, `pg_dump`, `pg_restore`)
+through `conda:postgresql`.
+
+Start PostgreSQL first with `mise run up`, then:
+
+```bash
+$ mise run enter-in-pg            # open a psql session on the application database
+$ mise run enter-in-pg-mcp-reader # open a psql session as the read-only MCP role
+$ mise run clean                  # drop all schemas
+$ mise run db-reset               # drop all schemas and re-run migrations
+```
+
 ## Authentication
 
 ### Creating a user
