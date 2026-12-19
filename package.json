@@ -12,6 +12,7 @@
     "format": "prettier --list-different --write .",
     "lint": "eslint .",
     "lint:pkg": "pnpm npmPkgJsonLint .",
+    "test": "node --test \"src/**/*.test.js\"",
     "migrate": "node src/migrate.js",
     "seed": "node src/seed.js",
     "cli": "node src/cli.js",
@@ -58,7 +59,7 @@
     "prettier": "3.9.10",
     "prettier-plugin-svelte": "4.1.1",
     "svelte": "5.56.10",
-    "svelte-codemirror-search-field": "0.11.0",
+    "svelte-codemirror-search-field": "0.11.1",
     "unocss": "66.7.5",
     "vite": "8.1.6"
   }

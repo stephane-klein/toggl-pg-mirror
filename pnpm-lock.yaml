@@ -118,8 +118,8 @@ importers:
         specifier: 5.56.10
         version: 5.56.10
       svelte-codemirror-search-field:
-        specifier: 0.11.0
-        version: 0.11.0(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4)(@codemirror/state@6.7.1)(@codemirror/view@6.43.8)(svelte@5.56.10)
+        specifier: 0.11.1
+        version: 0.11.1(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4)(@codemirror/state@6.7.1)(@codemirror/view@6.43.8)(svelte@5.56.10)
       unocss:
         specifier: 66.7.5
         version: 66.7.5(vite@8.1.6(jiti@2.7.0))
@@ -2374,8 +2374,8 @@ packages:
     peerDependencies:
       svelte: ^5.2.7
 
-  svelte-codemirror-search-field@0.11.0:
-    resolution: {integrity: sha512-tDD5nXn1lmRtwm+W11cehGpkwkDOQAWQ7Rq16vhm/Gtna2QW3A+HFq4V8xST1p7/ceEL3idlM70CmMKr0ROc6Q==}
+  svelte-codemirror-search-field@0.11.1:
+    resolution: {integrity: sha512-AVh5NpHdY90AhP//Po19Ft2Q9bEv+A813B7sBe82NSS1wZKKGiQlEC3m5vkiI6t7SylQPscRSsamSUA+X82pvw==}
     peerDependencies:
       '@codemirror/autocomplete': ^6.0.0
       '@codemirror/commands': ^6.0.0
@@ -4788,7 +4788,7 @@ snapshots:
     dependencies:
       svelte: 5.56.10
 
-  svelte-codemirror-search-field@0.11.0(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4)(@codemirror/state@6.7.1)(@codemirror/view@6.43.8)(svelte@5.56.10):
+  svelte-codemirror-search-field@0.11.1(@codemirror/autocomplete@6.20.3)(@codemirror/commands@6.10.4)(@codemirror/state@6.7.1)(@codemirror/view@6.43.8)(svelte@5.56.10):
     dependencies:
       '@codemirror/autocomplete': 6.20.3
       '@codemirror/commands': 6.10.4
