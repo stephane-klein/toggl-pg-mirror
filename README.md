@@ -21,7 +21,7 @@ A self-hosted web app for personal time-tracking analytics. Toggl time-tracking 
 - SvelteKit [remote functions](https://svelte.dev/docs/kit/remote-functions) (`$app/server`) — experimental RPC for tag autocomplete
 - Containers: Podman Compose
 - Email testing: [Mailpit](https://github.com/axllent/mailpit) (dev SMTP server with web UI)
-- Tooling: mise
+- Tooling: [Mise](https://mise.jdx.dev/), [Pitchfork](https://pitchfork.jdx.dev/)
 - **Authentication** — sessions, API tokens, password reset, magic link login (following [Lucia](https://lucia-auth.com/sessions/overview) security recommendations)
 - **API documentation** — interactive reference at `/api/reference` powered by [Scalar](https://scalar.com/)
 - **OpenAPI spec** — auto-generated and served at `/api/v1/openapi.json`
@@ -44,7 +44,7 @@ This project was developed using:
 
 ## Prerequisite
 
-Install [mise](https://mise.jdx.dev/getting-started.html) — it will handle installing Node.js and pnpm for you.
+Install [mise](https://mise.jdx.dev/getting-started.html) — it will handle installing Node.js, pnpm and Pitchfork for you.
 
 ## Environment Configuration
 
@@ -65,12 +65,20 @@ Mise loads `.secret` automatically when present — no additional setup needed.
 
 ## Getting Started
 
+The dev-stack services run under [Pitchfork](https://pitchfork.jdx.dev/): one command starts PostgreSQL, Mailpit, the migrations and the dev server, in dependency order and in the background. Safe to rerun.
+
 ```bash
-$ mise install  # install Node.js and pnpm via mise
+$ mise install                # install Node.js, pnpm, Pitchfork and Mailpit via mise
 $ pnpm install
-$ mise run up   # start PostgreSQL container
-$ reload        # load environment variables
-$ mise migrate  # run database migrations
+$ pitchfork start webapp      # start postgres and mailpit,
+                              # run migrate, then the dev server
+$ pitchfork logs webapp --tail
+$ reload                      # load PostgreSQL URL into the current shell
+```
+
+Open http://localhost:5173 in your browser. Import data:
+
+```bash
 $ toggl-pg-mirror csv-import toggl-export-data/Toggl_time_entries_2025-01-01_to_2025-12-31.csv
 [2026-06-01 13:55:42.423] INFO: CSV import completed {"deleted":2437,"inserted":19583,"dateRange":{"min":"2025-01-01T00:01:53.000Z","max":"2025-12-31T20:03:28.000Z"}}
 
@@ -82,16 +90,32 @@ $ toggl-pg-mirror toggl api-import # -48h by default to now
 [2026-06-01 20:43:08.375] INFO: Toggl import completed {"deletedCsv":0,"deleted":0,"inserted":0,"updated":0,"unchanged":7,"quotaRemaining":"20","quotaResetsIn":"1855"}
 [2026-06-01 20:43:08.375] INFO: Toggl API quota: 20 calls remaining, resets in 31 min {"quotaRemaining":"20","quotaResetsIn":"1855"}
 
-$ pnpm dev  # starts SvelteKit dev server with sync daemon
 $ curl http://localhost:5173/-/healthy
 {"status":"ok"}
 $ curl http://localhost:5173/-/ready
 {"status":"ok","ready":true}
 
-# or for production:
-$ pnpm build && node build
+$ pitchfork start preview # build and serve the SSR app on http://localhost:4173
 
-$ mise teardown # stop the database and delete all data
+$ mise teardown # stop daemons, remove containers and delete all data
+```
+
+To run the adapter-node production server directly without Pitchfork, use `pnpm build && node build`.
+
+### Pitchfork basics
+
+```bash
+$ pitchfork list                    # what is running, what is available
+$ pitchfork status webapp           # pid, port, proxy URL
+$ pitchfork start --force webapp    # restart after a config change
+$ pitchfork stop --local            # stop this project's daemons (PostgreSQL volume preserved)
+```
+
+### Stopping and cleaning up
+
+```bash
+$ pitchfork stop --local      # stop the daemons (PostgreSQL volume preserved)
+$ mise run teardown           # stop the daemons, remove containers and volumes (destructive)
 ```
 
 ## Tests
@@ -113,7 +137,8 @@ $ node --test src/lib/shared/tagFilter.test.js
 Mise installs the PostgreSQL client tools (`psql`, `pg_dump`, `pg_restore`)
 through `conda:postgresql`.
 
-Start PostgreSQL first with `mise run up`, then:
+Start the dev stack with `pitchfork start webapp`, or only PostgreSQL with
+`pitchfork start postgres`, then:
 
 ```bash
 $ mise run enter-in-pg            # open a psql session on the application database
@@ -238,7 +263,7 @@ Access is read-only by design, enforced at two levels:
 ### Usage
 
 ```bash
-$ pnpm dev   # dev server on :5173 (or pnpm build && node build for :3000)
+$ pitchfork start webapp   # dev server on :5173 (or pnpm build && node build for :3000)
 ```
 
 ```bash
@@ -307,13 +332,16 @@ over HTTPS and can be added directly as a remote connector.
 ## Email
 
 Outgoing email is sent via SMTP using [nodemailer](https://nodemailer.com/).
-In development, [Mailpit](https://github.com/axllent/mailpit) is started by
-`mise run up` and captures every email sent by the application — its web UI
-is available at <http://localhost:8025>.
+In development, [Mailpit](https://github.com/axllent/mailpit) runs as the
+`mailpit` Pitchfork daemon and captures every email sent by the application.
+Its web UI is published by the Pitchfork proxy: run `pitchfork proxy status`
+to get its URL. SMTP listens on `127.0.0.1:1025` unless that port is occupied
+and Pitchfork bumps it.
 
-SMTP is configured via environment variables (see `.envrc`):
-`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE`, `EMAIL_FROM`
-and `TEST_EMAIL_TO`.
+SMTP is configured through variables in `mise.toml` (`SMTP_HOST`, `SMTP_USER`,
+`SMTP_PASS`, `SMTP_SECURE`, `EMAIL_FROM`, `TEST_EMAIL_TO`) and `.secret` for
+real values. The webapp and preview daemons receive `SMTP_PORT` from the
+Mailpit daemon.
 
 ### Sending a test email
 
@@ -344,7 +372,7 @@ cookie from the browser) via the `Authorization: Bearer` header, **or** with the
 Toggl admin token:
 
 ```bash
-$ pnpm dev   # start the dev server
+$ pitchfork start webapp   # start the dev server
 
 # Create a token and export it
 $ export TOGGL_PG_MIRROR_API_TOKEN=$(toggl-pg-mirror create-api-token --email=user@example.com --name="CSV import")

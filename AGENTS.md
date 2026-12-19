@@ -31,9 +31,9 @@ This project uses SvelteKit with `@sveltejs/adapter-node` for SSR.
 
 Build commands:
 
-- `pnpm dev` — start development server with hot reload
+- `pitchfork start webapp` — start the dev stack (PostgreSQL, Mailpit, migrations, Vite dev server)
 - `pnpm build` — production build (outputs to `build/`)
-- `pnpm preview` — preview the production build locally
+- `pnpm preview` — preview the production build locally (or `pitchfork start preview`, which builds and serves the SSR app on port 4173)
 
 The built server is started with `node build/index.js` (PORT env var, default 3000).
 

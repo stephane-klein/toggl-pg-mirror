@@ -1,10 +1,30 @@
 [settings]
+experimental = true
 lockfile_platforms = ["linux-x64", "linux-arm64"]
 
 [env]
 _.path = './node_modules/.bin'
+
+PROJECT_NAME = "toggl-pg-mirror"
+INSTANCE_ID = "{{ exec(command='pwd | sha1sum | cut -c 1-12') }}"
+COMPOSE_PROJECT_NAME = "{{ env.PROJECT_NAME }}_{{ env.INSTANCE_ID }}"
+
+TOGGL_PG_MIRROR_POSTGRES_SCHEMA = "toggl"
+
+TOGGL_PG_MIRROR_ADMIN_TOKEN = "change-me-to-a-random-64-hex-token"
+
+TOGGL_PG_MIRROR_MCP_READER_POSTGRES_ROLE = "toggl_mcp_reader"
+TOGGL_PG_MIRROR_MCP_READER_POSTGRES_PASSWORD = "change-me-to-a-random-64-hex-token"
+
+# Development SMTP settings: outgoing email goes to the Mailpit Pitchfork daemon.
+SMTP_HOST = "127.0.0.1"
+SMTP_USER = ""
+SMTP_PASS = ""
+SMTP_SECURE = ""
+EMAIL_FROM = "noreply@example.com"
+TEST_EMAIL_TO = "john.doe@example.com"
+
 _.source = [
-  '.envrc',
   { path = 'scripts/load_postgres_variables.sh', tools = true, cacheable = false }
 ]
 _.file = '.secret'
@@ -12,24 +32,8 @@ _.file = '.secret'
 [shell_alias]
 reload = "source scripts/load_postgres_variables.sh"
 
-[tasks.dev]
-run = "pnpm run dev"
-
 [tasks.build]
 run = "pnpm run build"
-
-[tasks.preview]
-run = "pnpm run preview"
-
-[tasks.preview-prod-build]
-description = "Build and run the production server with CSRF origin set to http://localhost:3000"
-run = """
-pnpm run build
-ORIGIN=http://localhost:3000 node build/index.js
-"""
-
-[tasks.stop]
-run = "podman compose stop"
 
 [tools]
 node = "24.22.1"
@@ -37,6 +41,8 @@ pnpm = "12.15.0"
 "conda:postgresql" = "19.0" # to install PostgreSQL clients: psql, pg_dump, etc
 "aqua:gitleaks/gitleaks" = "8.30.1"
 helm = "4.2.2"
+pitchfork = "2.39.0"
+mailpit = "1.35.1"
 xh = "0.26.1"
 
 [tasks.lint]
@@ -54,9 +60,6 @@ run = "pnpm run lint:pkg"
 [tasks.test]
 description = "Run the unit test suite"
 run = "pnpm run test"
-
-[tasks.up]
-run = "podman compose up -d"
 
 [tasks.migrate]
 run = "node src/migrate.js"
@@ -77,7 +80,11 @@ usage = 'arg "<dump_file>" help="Path to the dump file to import"'
 run = "scripts/import-dump-locally.sh {{usage.dump_file}}"
 
 [tasks.teardown]
-run = "podman compose down -v --remove-orphans"
+description = "Stop the supervised daemons, then remove containers and volumes (destructive)"
+run = """
+pitchfork stop --local
+podman compose down -v --remove-orphans
+"""
 
 [tasks.clean]
 run = """

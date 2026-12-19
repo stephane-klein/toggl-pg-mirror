@@ -11,7 +11,7 @@ if [ ! -f "$DUMP_FILE" ]; then
 fi
 
 if ! podman compose ps 2>/dev/null | grep -q 'postgres.*Up'; then
-    echo "Error: postgres service is not running (run 'mise up' first)"
+    echo "Error: postgres service is not running (run 'pitchfork start postgres' first)"
     exit 1
 fi
 
