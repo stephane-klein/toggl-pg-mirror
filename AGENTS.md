@@ -25,6 +25,16 @@ This project uses **ESLint** with `eslint-plugin-svelte` for linting and
 
 Configuration: `eslint.config.js`, `prettier.config.js`
 
+## Secrets
+
+Secrets are declared in `fnox.toml`. Personal provider paths live in the
+git-ignored `fnox.local.toml`, copied from `fnox.local.stephane.toml` with
+`mise run setup-fnox` when missing. Never commit a secret value or print one.
+Commands that need a secret run through `fnox exec --only NAME -- command`, and
+`fnox check --all` verifies that the declared secrets resolve. Fixed development
+defaults for the admin token and MCP reader password live in `fnox.toml`; the
+Toggl API token is optional in development.
+
 ## SvelteKit SSR
 
 This project uses SvelteKit with `@sveltejs/adapter-node` for SSR.

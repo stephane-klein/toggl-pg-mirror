@@ -48,20 +48,35 @@ Install [mise](https://mise.jdx.dev/getting-started.html) — it will handle ins
 
 ## Environment Configuration
 
-Copy `.secret.example` to `.secret` and fill in your API keys:
+Development defaults live in the `[env]` section of `mise.toml`. Secrets are
+declared in `fnox.toml` and resolved by fnox from Gopass; no plaintext secret is
+stored in the repository.
+
+Install tools and check the secrets:
 
 ```bash
-$ cp .secret.example .secret
-$ edit .secret
+$ mise install
+$ fnox check --all
 ```
 
-For Stéphane Klein (gopass user), generate `.secret` directly from the password store:
+For Stéphane Klein (gopass user), create the git-ignored `fnox.local.toml` from
+the tracked template:
 
 ```bash
-$ mise run setup-secret
+$ mise run setup-fnox
 ```
 
-Mise loads `.secret` automatically when present — no additional setup needed.
+Other developers copy `fnox.local.stephane.toml` to `fnox.local.toml` and adapt
+the provider paths.
+
+| Variable                                       | Source                                                                                    |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `TOGGL_PG_MIRROR_ADMIN_TOKEN`                  | fixed development default in `fnox.toml`                                                  |
+| `TOGGL_PG_MIRROR_MCP_READER_POSTGRES_PASSWORD` | fixed development default in `fnox.toml`                                                  |
+| `TOGGL_PG_MIRROR_TOGGL_API_TOKEN`              | `fnox.local.toml` → Gopass `toggl/stephane-klein/api-token`; optional in development      |
+| `GHCR_PAT`                                     | `fnox.local.toml` → Gopass `github-cli/token`; used only by `mise run setup-ghcr-actions` |
+
+Pitchfork daemons and tasks that need a secret run through `fnox exec --only ... --`.
 
 ## Getting Started
 
@@ -69,6 +84,7 @@ The dev-stack services run under [Pitchfork](https://pitchfork.jdx.dev/): one co
 
 ```bash
 $ mise install                # install Node.js, pnpm, Pitchfork and Mailpit via mise
+$ mise run setup-fnox         # create fnox.local.toml from the template when missing
 $ pnpm install
 $ pitchfork start webapp      # start postgres and mailpit,
                               # run migrate, then the dev server
@@ -339,9 +355,9 @@ to get its URL. SMTP listens on `127.0.0.1:1025` unless that port is occupied
 and Pitchfork bumps it.
 
 SMTP is configured through variables in `mise.toml` (`SMTP_HOST`, `SMTP_USER`,
-`SMTP_PASS`, `SMTP_SECURE`, `EMAIL_FROM`, `TEST_EMAIL_TO`) and `.secret` for
-real values. The webapp and preview daemons receive `SMTP_PORT` from the
-Mailpit daemon.
+`SMTP_PASS`, `SMTP_SECURE`, `EMAIL_FROM`, `TEST_EMAIL_TO`) and secrets through
+`fnox` for real values. The webapp and preview daemons receive `SMTP_PORT` from
+the Mailpit daemon.
 
 ### Sending a test email
 
@@ -458,7 +474,7 @@ requires a `GHCR_PAT` secret (a PAT with `write:packages`) and a `GHCR_USERNAME`
 variable to be set in the repository settings.
 
 To configure these repository settings (variable `GHCR_USERNAME` and secret `GHCR_PAT`,
-the latter read from `gopass show -o github-cli/token`):
+the latter resolved by fnox from Gopass through `GHCR_PAT` in `fnox.local.stephane.toml`):
 
 ```bash
 $ mise run setup-ghcr-actions
