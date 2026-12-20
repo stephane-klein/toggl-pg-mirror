@@ -8,7 +8,14 @@ redact_exec = true
 [daemon]
 enabled = true
 
-[secrets]
-TOGGL_PG_MIRROR_ADMIN_TOKEN = { default = "change-me-to-a-random-64-hex-token", description = "Admin API bearer token (local development default)" }
-TOGGL_PG_MIRROR_MCP_READER_POSTGRES_PASSWORD = { default = "dev-mcp-reader-password", description = "Password of the toggl_mcp_reader PostgreSQL role (local development default)" }
-TOGGL_PG_MIRROR_TOGGL_API_TOKEN = { if_missing = "warn", description = "Toggl API token for the sync daemon (optional in development)" }
+[secrets.TOGGL_PG_MIRROR_ADMIN_TOKEN]
+default = "change-me-to-a-random-64-hex-token"
+description = "Admin API bearer token (local development default)"
+
+[secrets.TOGGL_PG_MIRROR_MCP_READER_POSTGRES_PASSWORD]
+default = "dev-mcp-reader-password"
+description = "Password of the toggl_mcp_reader PostgreSQL role (local development default)"
+
+[secrets.TOGGL_PG_MIRROR_TOGGL_API_TOKEN]
+if_missing = "warn"
+description = "Toggl API token for the sync daemon (optional in development)"
