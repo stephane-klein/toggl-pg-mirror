@@ -8,9 +8,9 @@ import { sql, waitForDb } from "./lib/server/pg.js";
 await waitForDb();
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const fixturesDir = join(__dirname, "..", "sqls/fixtures");
+const seedsDir = join(__dirname, "..", "sqls/seeds");
 
-const files = readdirSync(fixturesDir)
+const files = readdirSync(seedsDir)
     .filter((f) => f.endsWith(".sql"))
     .sort();
 
@@ -19,9 +19,9 @@ for (const file of files) {
         {
             file,
         },
-        "Loading fixture",
+        "Loading seed",
     );
-    const content = readFileSync(join(fixturesDir, file), "utf8");
+    const content = readFileSync(join(seedsDir, file), "utf8");
     await sql.unsafe(content);
 }
 

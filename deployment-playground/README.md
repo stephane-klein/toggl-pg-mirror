@@ -12,6 +12,11 @@ $ mise show-url
 Open your browser on http://localhost:38547
 ```
 
+Default development account created by the seed:
+
+- email: `alice@example.com`
+- password: `password123`
+
 ## Logs
 
 ```bash

@@ -87,12 +87,19 @@ $ mise install                # install Node.js, pnpm, Pitchfork and Mailpit via
 $ mise run setup-fnox         # create fnox.local.toml from the template when missing
 $ pnpm install
 $ pitchfork start webapp      # start postgres and mailpit,
-                              # run migrate, then the dev server
+                              # run migrate and seed, then the dev server
 $ pitchfork logs webapp --tail
 $ reload                      # load PostgreSQL URL into the current shell
 ```
 
-Open http://localhost:5173 in your browser. Import data:
+Open http://localhost:5173 in your browser.
+
+Default development account, created by the seed:
+
+- email: `alice@example.com`
+- password: `password123`
+
+Import data:
 
 ```bash
 $ toggl-pg-mirror csv-import toggl-export-data/Toggl_time_entries_2025-01-01_to_2025-12-31.csv
